@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ChowLife"/>
+<title>ChowLife Sim - Final Edition</title>
+<style>
+:root {
+  --bg: #000000;
+  --bg-card: #1c1c1e;
+  --bg-btn: #2c2c2e;
+  --text: #ffffff;
+  --text-sub: #8e8e93;
+  --primary: #0a84ff;
+  --success: #30d158;
+  --danger: #ff453a;
+  --warn: #ff9f0a;
+  --purple: #bf5af2;
+  --border: rgba(255, 255, 255, 0.1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --safe-b: env(safe-area-inset-bottom);
+  --safe-t: env(safe-area-inset-top);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* iOS PWA FIXES */
+input, select, textarea { font-size: 16px !important; }
+
+/* HEADER */
+.app-header {
+  padding-top: var(--safe-t);
+  height: calc(90px + var(--safe-t));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 20px;
+  padding-right: 20px;
+  background: rgba(28, 28, 30, 0.85);
+  border-bottom: 1px solid var(--border);
+  z-index: 50;
+  flex-shrink: 0;
+  backdrop-filter: blur(25px);
+}
+
+.header-left { display: flex; flex-direction: column; gap: 4px; max-width: 40%; }
+.header-right { display: flex; align-items: center; gap: 15px; max-width: 40%; text-align: right; }
+
+.money-txt {
+  color: var(--success);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  flex: 1;
+  text-align: center;
+}
+
+.role-txt {
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-txt { font-size: 16px; color: var(--primary); font-weight: 600; }
+
+.phone-btn {
+  width: 46px;
+  height: 46px;
+  background: var(--bg-btn);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+
+.phone-btn:active { transform: scale(0.9); background: #3a3a3c; }
+
+/* MAIN VIEW */
+#main-view {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  background: var(--bg);
+  -webkit-overflow-scrolling: touch;
+}
+
+.feed-pad { padding: 20px; padding-bottom: 160px; }
+
+.event {
+  background: var(--bg-card);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.5;
+  border-left: 5px solid transparent;
+  animation: slideIn 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.event.age {
+  background: transparent;
+  border: none;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-sub);
+  margin: 40px 0;
+  font-size: 20px;
+  line-height: 0.1em;
+  box-shadow: none;
+}
+
+.event.age span { background: var(--bg); padding: 0 15px; }
+.event.good { border-left-color: var(--success); }
+.event.bad { border-left-color: var(--danger); }
+.event.life { border-left-color: var(--purple); background: rgba(191, 90, 242, 0.1); }
+.event.money { border-left-color: var(--warn); }
+
+@keyframes slideIn { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+
+/* MENU SYSTEM */
+.menu-list { display: flex; flex-direction: column; background: var(--bg); }
+.menu-section-title {
+  padding: 20px 16px 10px 16px;
+  font-size: 13px;
+  color: var(--text-sub);
+  background: var(--bg);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.menu-item:active { background: var(--bg-btn); }
+.menu-icon { font-size: 26px; margin-right: 18px; width: 36px; text-align: center; }
+.menu-content { flex: 1; min-width: 0; }
+.menu-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-sub { font-size: 14px; color: var(--text-sub); }
+.menu-tag { font-size: 12px; background: #3a3a3c; padding: 5px 10px; border-radius: 8px; margin-left: 10px; color: #fff; font-weight: 700; flex-shrink: 0; }
+.menu-tag.success { background: var(--success); color: #fff; }
+.menu-tag.danger { background: var(--danger); color: #fff; }
+.menu-tag.warn { background: var(--warn); color: #000; }
+
+/* ACTION GRID (PHONE MENU) */
+.action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 20px; }
+.action-btn {
+  background: var(--bg-btn);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 20px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.1s;
+}
+.action-btn:active { transform: scale(0.9); background: #3a3a3c; }
+.action-btn i { font-size: 30px; font-style: normal; }
+
+/* STATS */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 15px 20px;
+  background: rgba(28, 28, 30, 0.9);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  backdrop-filter: blur(25px);
+}
+.stat { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stat-label { font-size: 10px; color: var(--text-sub); font-weight: 800; text-transform: uppercase; }
+.progress-bg { width: 100%; height: 6px; background: #3a3a3c; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; transition: width 0.5s ease; }
+
+/* NAVIGATION */
+.nav-bar {
+  height: calc(80px + var(--safe-b));
+  background: rgba(28, 28, 30, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  padding-bottom: var(--safe-b);
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 50;
+  backdrop-filter: blur(25px);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-sub);
+  font-size: 11px;
+  gap: 8px;
+  height: 100%;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.nav-item.active { color: var(--primary); }
+.nav-icon { font-size: 26px; }
+
+/* AGE BUTTON */
+.age-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #30d158, #28b64a);
+  box-shadow: 0 6px 20px rgba(48, 209, 88, 0.4);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 200;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+.age-btn:active { transform: scale(0.9); box-shadow: 0 2px 10px rgba(48, 209, 88, 0.2); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.3s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-card);
+  width: 100%;
+  max-width: 600px;
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  max-height: 96vh;
+  padding-bottom: var(--safe-b);
+  animation: slideUp 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-header {
+  padding: 22px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(44, 44, 46, 0.7);
+}
+.modal-body { padding: 0; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.modal-pad { padding: 26px; }
+.btn {
+  padding: 20px;
+  border-radius: 18px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 17px;
+  background: var(--bg-btn);
+  color: var(--text);
+  flex: 1;
+  text-align: center;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.success { background: var(--success); color: #fff; }
+.btn:active { opacity: 0.8; transform: scale(0.98); }
+
+/* START SCREEN */
+#start-screen {
+  background: var(--bg);
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 200;
+  flex-direction: column;
+  padding: 30px;
+  align-items: center;
+  justify-content: center;
+  display: none;
+}
+#start-screen.open { display: flex; }
+.input-group { margin-bottom: 28px; width: 100%; max-width: 360px; }
+.input-group label { display: block; margin-bottom: 12px; color: var(--text-sub); font-size: 14px; font-weight: 700; text-transform: uppercase; }
+.input-field {
+  width: 100%; padding: 20px; border-radius: 16px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text); font-size: 18px; outline: none;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-left">
+    <div id="name-display" style="font-size: 19px; font-weight: 800">Name</div>
+    <div id="role-display" class="role-txt">Unemployed</div>
+  </div>
+  <div class="money-txt" id="money-display">$0</div>
+  <div class="header-right">
+    <div class="header-right-txt">
+        <div id="date-display" class="date-txt">Jan, Year 0</div>
+        <div id="week-display" style="color: var(--text-sub); letter-spacing: 4px; font-size: 12px">••••</div>
+    </div>
+    <div class="phone-btn" onclick="gameUI.showPhoneMenu()">📱</div>
+  </div>
+</div>
+
+<div id="main-view">
+  <div class="feed-pad" id="event-feed"></div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-label">Health</div><div class="progress-bg"><div class="progress-fill" id="bar-health" style="background: var(--danger)"></div></div><div class="stat-label" id="val-health">0%</div></div>
+  <div class="stat"><div class="stat-label">Happy</div><div class="progress-bg"><div class="progress-fill" id="bar-happy" style="background: var(--warn)"></div></div><div class="stat-label" id="val-happy">0%</div></div>
+  <div class="stat"><div class="stat-label">Smarts</div><div class="progress-bg"><div class="progress-fill" id="bar-smarts" style="background: var(--primary)"></div></div><div class="stat-label" id="val-smarts">0%</div></div>
+  <div class="stat"><div class="stat-label">Looks</div><div class="progress-bg"><div class="progress-fill" id="bar-looks" style="background: var(--purple)"></div></div><div class="stat-label" id="val-looks">0%</div></div>
+</div>
+
+<div class="nav-bar">
+  <div class="nav-item" onclick="gameUI.showMenu('work')"><div class="nav-icon">💼</div><div>Career</div></div>
+  <div class="nav-item" onclick="gameUI.showMenu('assets')"><div class="nav-icon">🏠</div><div>Assets</div></div>
+  <div class="age-btn" onclick="gameLogic.ageWeek()">+</div>
+  <div class="nav-item" onclick="gameUI.showMenu('social')"><div class="nav-icon">👥</div><div>Social</div></div>
+  <div class="nav-item" onclick="gameUI.showMenu('activities')"><div class="nav-icon">⚡</div><div>Activity</div></div>
+</div>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div style="text-align: center; margin-bottom: 50px">
+    <h1 style="font-size: 44px; margin: 0; letter-spacing: -1.5px">ChowLife</h1>
+    <p style="color: var(--text-sub); font-size: 19px">Ultimate Life Simulation</p>
+  </div>
+  <div class="input-group">
+    <label>Character Name</label>
+    <input type="text" id="input-name" class="input-field" placeholder="Full Name">
+  </div>
+  <div class="input-group">
+    <label>Gender</label>
+    <div style="display: flex; gap: 15px">
+      <div class="btn" id="opt-male" onclick="gameUI.selectGender('male')">Male</div>
+      <div class="btn" id="opt-female" onclick="gameUI.selectGender('female')">Female</div>
+    </div>
+  </div>
+  <button class="btn primary" style="width: 100%; max-width: 360px; margin-top: 30px" onclick="gameLogic.createProfile()">Start Journey</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-title">Menu</span>
+      <span style="font-size: 34px; cursor: pointer; opacity: 0.6; padding: 10px" onclick="gameUI.closeModal()">✕</span>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" style="padding: 20px; border-top: 1px solid var(--border); display: flex; gap: 15px; background: var(--bg)">
+      <button class="btn" onclick="gameUI.closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * DETAILED DATA ARRAYS
+ */
+const DATA = {
+  months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  phones: [
+    { name: "iPhone 15 Pro Max", price: 1199, type: 'tech' },
+    { name: "iPhone 15 Pro", price: 999, type: 'tech' },
+    { name: "iPhone 15 Plus", price: 899, type: 'tech' },
+    { name: "iPhone 15", price: 799, type: 'tech' },
+    { name: "iPhone 14 Pro Max", price: 899, type: 'tech' },
+    { name: "iPhone 14 Pro", price: 799, type: 'tech' },
+    { name: "iPhone 14", price: 699, type: 'tech' },
+    { name: "iPhone 13 Mini", price: 499, type: 'tech' },
+    { name: "iPhone 13", price: 599, type: 'tech' },
+    { name: "iPhone SE (3rd Gen)", price: 429, type: 'tech' },
+    { name: "Samsung Galaxy S24 Ultra", price: 1299, type: 'tech' },
+    { name: "Samsung Galaxy S24+", price: 999, type: 'tech' },
+    { name: "Samsung Galaxy S24", price: 799, type: 'tech' },
+    { name: "Samsung Galaxy Z Fold 5", price: 1799, type: 'tech' },
+    { name: "Samsung Galaxy Z Flip 5", price: 999, type: 'tech' }
+  ],
+  consoles: [
+    { name: "PlayStation 5 Pro", price: 699, type: 'tech' },
+    { name: "PlayStation 5", price: 499, type: 'tech' },
+    { name: "Xbox Series X", price: 499, type: 'tech' },
+    { name: "Xbox Series S", price: 299, type: 'tech' },
+    { name: "Nintendo Switch OLED", price: 349, type: 'tech' },
+    { name: "Steam Deck OLED", price: 549, type: 'tech' },
+    { name: "Gaming PC (Master Race)", price: 3500, type: 'tech' }
+  ],
+  subscriptions: [
+    { id: 'netflix', name: "Netflix 4K", cost: 22.99 },
+    { id: 'spotify', name: "Spotify Premium", cost: 10.99 },
+    { id: 'prime', name: "Amazon Prime", cost: 14.99 },
+    { id: 'disney', name: "Disney+ Bundle", cost: 18.99 },
+    { id: 'gym', name: "Equinox Gym", cost: 250.00 },
+    { id: 'icloud', name: "iCloud 2TB", cost: 9.99 },
+    { id: 'hulu', name: "Hulu + Live TV", cost: 75.99 },
+    { id: 'crunchyroll', name: "Crunchyroll Mega", cost: 9.99 },
+    { id: 'youtube', name: "YouTube Premium", cost: 13.99 },
+    { id: 'gamepass', name: "Xbox Game Pass", cost: 16.99 },
+    { id: 'psplus', name: "PS Plus Premium", cost: 17.99 },
+    { id: 'appleone', name: "Apple One Premier", cost: 37.95 },
+    { id: 'chatgpt', name: "ChatGPT Plus", cost: 20.00 },
+    { id: 'nyt', name: "NYT All Access", cost: 12.00 },
+    { id: 'adobe', name: "Creative Cloud", cost: 59.99 },
+    { id: 'm365', name: "Microsoft 365", cost: 6.99 },
+    { id: 'door', name: "DashPass", cost: 9.99 },
+    { id: 'uber', name: "Uber One", cost: 9.99 },
+    { id: 'blue', name: "X Premium", cost: 8.00 },
+    { id: 'patreon', name: "Supporter Tier", cost: 15.00 }
+  ],
+  jobs: [
+    { title: "Lawn Mower", salary: 2800, age: 13, stress: 10 },
+    { title: "Dog Walker", salary: 4500, age: 14, stress: 5 },
+    { title: "Fast Food Crew", salary: 18500, age: 16, stress: 45 },
+    { title: "Barista", salary: 22000, age: 16, stress: 30 },
+    { title: "Grocery Stocker", salary: 24000, age: 17, stress: 20 },
+    { title: "Warehouse Laborer", salary: 38000, age: 18, stress: 70 },
+    { title: "Junior Web Dev", salary: 72000, age: 21, req: 'uni', major: 'cs', stress: 40 },
+    { title: "Software Engineer", salary: 115000, age: 23, req: 'uni', major: 'cs', stress: 55 },
+    { title: "Staff Nurse", salary: 78000, age: 22, req: 'uni', major: 'nurs', stress: 80 },
+    { title: "Commercial Pilot", salary: 195000, age: 24, req: 'uni', stress: 65 },
+    { title: "Corporate CEO", salary: 2500000, age: 35, req: 'uni', major: 'bus', stress: 95 },
+    { title: "Supreme Court Judge", salary: 285000, age: 40, req: 'uni', major: 'law', stress: 90 }
+  ],
+  houses: [
+    { name: "Couch Surfing", price: 0, rent: 400, type: 'rent' },
+    { name: "Shared Dorm", price: 0, rent: 850, type: 'rent' },
+    { name: "Small Apartment", price: 0, rent: 1600, type: 'rent' },
+    { name: "Dilapidated Shack", price: 65000, type: 'buy' },
+    { name: "Suburban Bungalow", price: 380000, type: 'buy' },
+    { name: "Executive Townhouse", price: 820000, type: 'buy' },
+    { name: "Smart Penthouse", price: 3500000, type: 'buy' },
+    { name: "Mega Estate", price: 12500000, type: 'buy' }
+  ],
+  cars: [
+    { name: "Used Rustbucket", price: 1200 },
+    { name: "Second-hand Civic", price: 8500 },
+    { name: "New Toyota Camry", price: 29000 },
+    { name: "Tesla Model Y", price: 49000 },
+    { name: "Mercedes S-Class", price: 125000 },
+    { name: "Ferrari SF90", price: 550000 },
+    { name: "McLaren P1", price: 1350000 },
+    { name: "Koenigsegg Jesko", price: 3000000 }
+  ],
+  majors: [
+    { id: 'cs', name: "Computer Science" },
+    { id: 'bus', name: "Business" },
+    { id: 'nurs', name: "Nursing" },
+    { id: 'law', name: "Law" },
+    { id: 'arts', name: "Fine Arts" }
+  ]
+};
+
+/**
+ * GAME ENGINE
+ */
+let gameState = {
+  age: 13, month: 0, week: 0,
+  name: "", gender: "male",
+  money: 50, bank: 0,
+  stats: { health: 90, happy: 90, smarts: 50, looks: 50 },
+  job: null, education: { hs: false, uni: false, major: null }, enrolled: null,
+  assets: { houses: [], cars: [], tech: [] },
+  subs: [], relationships: [], exes: [],
+  events: [], living: 'parents', isAlive: true
+};
+
+const gameLogic = {
+  init: function() {
+    const saved = localStorage.getItem('chowLife_Final_Build');
+    if (saved) {
+      try {
+        gameState = JSON.parse(saved);
+        // Data fixers
+        if(!gameState.bank) gameState.bank = 0;
+        if(!gameState.subs) gameState.subs = [];
+        if(!gameState.exes) gameState.exes = [];
+        if(!gameState.assets.tech) gameState.assets.tech= [];
+        document.getElementById('start-screen').classList.remove('open');
+        gameUI.refreshAll();
+        return;
+      } catch(e) { localStorage.clear(); }
+    }
+    document.getElementById('start-screen').classList.add('open');
+    gameUI.selectGender('male');
+  },
+
+  createProfile: function() {
+    const name = document.getElementById('input-name').value.trim();
+    if(!name) return alert("Please enter a name.");
+    gameState.name = name;
+    gameState.age = 13;
+    gameState.relationships = [
+      { id: 1, name: "Mother", type: "Parent", stat: 95, age: 40 },
+      { id: 2, name: "Father", type: "Parent", stat: 88, age: 43 }
+    ];
+    document.getElementById('start-screen').classList.remove('open');
+    this.log(`Your life journey as ${name} has begun.`, "life");
+    this.save();
+    gameUI.refreshAll();
+  },
+
+  ageWeek: function() {
+    if (!gameState.isAlive) return;
+    gameState.week++;
+    if (gameState.week > 3) {
+      gameState.week = 0;
+      this.ageMonth();
+    }
+    this.save();
+    gameUI.refreshAll();
+  },
+
+  ageMonth: function() {
+    gameState.month++;
+    this.processFinances();
+    if (gameState.month > 11) {
+      gameState.month = 0;
+      this.ageYear();
+    }
+  },
+
+  ageYear: function() {
+    gameState.age++;
+    this.log(`Birthday time! You are now ${gameState.age}.`, "life");
+    gameState.stats.health -= this.rndInt(0, 3);
+    gameState.relationships.forEach(r => { r.age++; r.stat -= this.rndInt(1, 5); });
+   
+    // Education logic
+    if (gameState.enrolled) {
+      gameState.enrolled.yearsLeft--;
+      if (gameState.enrolled.yearsLeft <= 0) {
+        if(gameState.enrolled.type === 'hs') gameState.education.hs = true;
+        if(gameState.enrolled.type === 'uni') {
+          gameState.education.uni = true;
+          gameState.education.major = gameState.enrolled.major;
+        }
+        this.log(`Graduated from ${gameState.enrolled.name}!`, "good");
+        gameState.enrolled = null;
+      }
+    }
+
+    if(gameState.stats.health <= 0) this.die("Health complications.");
+  },
+
+  processFinances: function() {
+    let income = 0;
+    if (gameState.job) income += Math.floor(gameState.job.salary / 12);
+   
+    let expenses = 0;
+   
+    // Renting
+    const rental = gameState.assets.houses.find(h => h.type === 'rent');
+    if(rental) expenses += rental.rent;
+   
+    // Debt
+    gameState.assets.houses.forEach(h => {
+      if(h.mortgage) {
+        expenses += h.mortgage;
+        h.monthsLeft--;
+        if(h.monthsLeft <= 0) {
+          delete h.mortgage; delete h.monthsLeft;
+          this.log(`Mortgage settled for ${h.name}. You own it now!`, "good");
+        }
+      }
+    });
+   
+    gameState.assets.cars.forEach(c => {
+      if(c.finance) {
+        expenses += c.finance;
+        c.monthsLeft--;
+        if(c.monthsLeft <= 0) {
+          delete c.finance; delete c.monthsLeft;
+          this.log(`Car loan finished for ${c.name}.`, "good");
+        }
+      }
+    });
+   
+    // Subs
+    gameState.subs.forEach(id => {
+      const s = DATA.subscriptions.find(x => x.id === id);
+      if(s) expenses += s.cost;
+    });
+
+    // Bank Int
+    if(gameState.bank > 0) {
+      gameState.bank += Math.floor(gameState.bank * 0.004);
+    }
+
+    gameState.money += (income - expenses);
+
+    // Overdraft
+    if(gameState.money < 0 && gameState.bank > 0) {
+      let cover = Math.min(Math.abs(gameState.money), gameState.bank);
+      gameState.bank -= cover;
+      gameState.money += cover;
+    }
+  },
+
+  bankAction: function(type) {
+    let amtInput = prompt(`Amount to ${type}? (Cash: $${gameState.money}, Bank: $${gameState.bank})`);
+    if(amtInput === null) return;
+    let amt = parseInt(amtInput);
+    if(isNaN(amt) || amt <= 0) return;
+
+    if(type === 'deposit') {
+      if(amt > gameState.money) return alert("Not enough cash.");
+      gameState.money -= amt;
+      gameState.bank += amt;
+      this.log(`Deposited $${amt.toLocaleString()} into your bank account.`, "money");
+    } else {
+      if(amt > gameState.bank) return alert("Not enough in bank.");
+      gameState.bank -= amt;
+      gameState.money += amt;
+      this.log(`Withdrew $${amt.toLocaleString()} from your bank account.`, "money");
+    }
+    this.save();
+    gameUI.refreshAll();
+    gameUI.subMenu('bank');
+  },
+
+  handleAsset: function(cat, idx, method) {
+    const list = DATA[cat];
+    const item = list[idx];
+    const newItem = { ...item, id: Date.now() };
+
+    if (method === 'rent') {
+      gameState.assets.houses = gameState.assets.houses.filter(h => h.type !== 'rent');
+      gameState.assets.houses.push(newItem);
+      gameState.living = 'renting';
+      this.log(`Signed a lease for ${item.name}.`, "life");
+    } else if (method === 'cash') {
+      if (gameState.money < item.price) return alert("Insufficient cash.");
+      gameState.money -= item.price;
+      if(cat === 'houses') { gameState.assets.houses.push(newItem); gameState.living = 'owned'; }
+      else if(cat === 'cars') gameState.assets.cars.push(newItem);
+      else gameState.assets.tech.push(newItem);
+      this.log(`Bought ${item.name} for $${item.price.toLocaleString()} cash.`, "good");
+    } else if (method === 'finance') {
+      let down = Math.floor(item.price * 0.15);
+      if (gameState.money < down) return alert("Need 15% downpayment.");
+      gameState.money -= down;
+      if(cat === 'houses') {
+        newItem.mortgage = Math.floor((item.price - down) / 240);
+        newItem.monthsLeft = 240;
+        gameState.assets.houses.push(newItem);
+        gameState.living = 'owned';
+      } else {
+        newItem.finance = Math.floor((item.price - down) / 48);
+        newItem.monthsLeft = 48;
+        gameState.assets.cars.push(newItem);
+      }
+      this.log(`Financed ${item.name} with a downpayment of $${down.toLocaleString()}.`, "good");
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+    this.save();
+  },
+
+  sellAsset: function(cat, id) {
+    let list = gameState.assets[cat];
+    let idx = list.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const item = list[idx];
+
+    if(item.type === 'rent') {
+      list.splice(idx, 1);
+      if(cat === 'houses') gameState.living = 'parents';
+      this.log(`Terminated rental of ${item.name}.`);
+    } else {
+      let val = Math.floor(item.price * 0.7);
+      let debt = (item.mortgage || item.finance || 0) * (item.monthsLeft || 0);
+      let net = val - debt;
+      gameState.money += net;
+      list.splice(idx, 1);
+      if(cat === 'houses' && gameState.assets.houses.length === 0) gameState.living = 'parents';
+      this.log(`Sold ${item.name} for a net of $${net.toLocaleString()}.`);
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+    this.save();
+  },
+
+  payOffDebt: function(cat, id) {
+    let list = gameState.assets[cat];
+    let item = list.find(x => x.id === id);
+    let debt = (item.mortgage || item.finance || 0) * (item.monthsLeft || 0);
+    if(gameState.money < debt) return alert("Insufficient cash to clear debt.");
+    gameState.money -= debt;
+    delete item.mortgage; delete item.finance; delete item.monthsLeft;
+    this.log(`Settled all remaining debt on ${item.name}.`, "good");
+    gameUI.closeModal();
+    gameUI.refreshAll();
+    this.save();
+  },
+
+  toggleSub: function(id) {
+    if(gameState.subs.includes(id)) {
+      gameState.subs = gameState.subs.filter(x => x !== id);
+    } else {
+      gameState.subs.push(id);
+    }
+    gameUI.subMenu('subs');
+  },
+
+  getJob: function(idx) {
+    const job = DATA.jobs[idx];
+    if(gameState.age < job.age) return alert(`Must be ${job.age} for this job.`);
+    if(job.req === 'uni' && !gameState.education.uni) return alert("University degree required.");
+    if(job.major && gameState.education.major !== job.major) return alert(`Degree in ${job.major.toUpperCase()} required.`);
+
+    gameState.job = job;
+    this.log(`Hired as ${job.title}! Salary: $${job.salary.toLocaleString()}/yr`, "good");
+    gameUI.closeModal();
+    gameUI.refreshAll();
+  },
+
+  interact: function(id, act) {
+    const r = gameState.relationships.find(x => x.id=== id);
+    if(!r) return;
+    if(act === 'talk') {
+      r.stat = Math.min(100, r.stat + 10);
+      this.log(`Had a nice conversation with ${r.name}.`);
+    } else if(act === 'gift') {
+      if(gameState.money < 150) return alert("Needs $150 for a gift.");
+      gameState.money -= 150;
+      r.stat = Math.min(100, r.stat + 25);
+      this.log(`Gave ${r.name} a meaningful gift.`);
+    } else if(act === 'breakup') {
+      gameState.exes.push({ ...r, endedAt: gameState.age });
+      gameState.relationships = gameState.relationships.filter(x => x.id !== id);
+      this.log(`You broke up with ${r.name}.`, "bad");
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+    this.save();
+  },
+
+  findLove: function() {
+    if(gameState.age < 16) return alert("Too young to date.");
+    const names = gameState.gender === 'male' ? ["Chloe", "Sienna", "Lily", "Mia", "Zoe"] : ["Jack", "Liam", "Noah", "Leo", "Kai"];
+    const n = names[Math.floor(Math.random()*names.length)];
+    const p = { id: Date.now(), name: n, type: "Partner", stat: 75, age: gameState.age + this.rndInt(-2, 2) };
+    if(confirm(`Met ${n}, Age ${p.age}. Date them?`)) {
+      gameState.relationships.push(p);
+      this.log(`Started dating ${n}.`, "life");
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+  },
+
+  performAct: function(type) {
+    if(type === 'gym') {
+      gameState.stats.health = Math.min(100, gameState.stats.health + 8);
+      gameState.stats.happy = Math.min(100, gameState.stats.happy + 5);
+      this.log("Crushed a workout session.");
+    } else if(type === 'doctor') {
+      if(gameState.money < 250) return alert("Needs $250.");
+      gameState.money -= 250;
+      gameState.stats.health = Math.min(100, gameState.stats.health + 20);
+      this.log("Visited the doctor for a checkup.");
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+  },
+
+  log: function(m, t='neu') { gameState.events.unshift({text:m, type:t, age:gameState.age}); },
+  die: function(r) { gameState.isAlive = false; alert(`DIED: ${r}`); localStorage.clear(); location.reload(); },
+  save: function() { localStorage.setItem('chowLife_Final_Build', JSON.stringify(gameState)); },
+  rndInt: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
+};
+
+/**
+ * UI CONTROLLER
+ */
+const gameUI = {
+  selectGender: function(g) {
+    gameState.gender = g;
+    document.getElementById('opt-male').style.background = g==='male'? 'var(--primary)':'var(--bg-btn)';
+    document.getElementById('opt-female').style.background = g==='female'? 'var(--primary)':'var(--bg-btn)';
+  },
+
+  refreshAll: function() {
+    const total = gameState.money + gameState.bank;
+    document.getElementById('money-display').innerText = `$${Math.floor(total).toLocaleString()}`;
+    document.getElementById('name-display').innerText = gameState.name;
+    document.getElementById('role-display').innerText = gameState.job ? gameState.job.title : (gameState.enrolled ? `Student (${gameState.enrolled.name})` : "Unemployed");
+    document.getElementById('date-display').innerText = `${DATA.months[gameState.month]}, Year ${gameState.age}`;
+   
+    let dots = ""; for(let i=0; i<4; i++) dots += i < gameState.week ? '○ ' : '• ';
+    document.getElementById('week-display').innerText = dots;
+
+    ['health','happy','smarts','looks'].forEach(s => {
+      document.getElementById(`bar-${s}`).style.width = gameState.stats[s] + '%';
+      document.getElementById(`val-${s}`).innerText = gameState.stats[s] + '%';
+    });
+
+    const feed = document.getElementById('event-feed'); feed.innerHTML = '';
+    let lastAge = -1;
+    gameState.events.forEach(ev => {
+      if(ev.age !== lastAge) {
+        const d = document.createElement('div'); d.className='event age'; d.innerHTML=`<span>Age ${ev.age}</span>`;
+        feed.appendChild(d); lastAge = ev.age;
+      }
+      const d = document.createElement('div'); d.className=`event ${ev.type}`; d.innerText=ev.text;
+      feed.appendChild(d);
+    });
+  },
+
+  showMenu: function(menu) {
+    if(!gameState.isAlive) return;
+    let h = `<div class="menu-list">`;
+    if(menu === 'work') {
+      h += `<div class="menu-section-title">Career</div>`;
+      if(gameState.job) h += `<div class="menu-item"><div class="menu-icon">💼</div><div class="menu-content"><div class="menu-title">${gameState.job.title}</div><div class="menu-sub">$${gameState.job.salary.toLocaleString()}/yr</div></div><div class="menu-tag danger" onclick="gameState.job=null;gameUI.closeModal();gameUI.refreshAll()">QUIT</div></div>`;
+      else h += `<div class="menu-item" onclick="gameUI.subMenu('jobs')"><div class="menu-icon">👔</div><div class="menu-title">Apply for Job</div></div>`;
+      h += `<div class="menu-section-title">Academic</div>`;
+      if(gameState.enrolled) h += `<div class="menu-item"><div class="menu-icon">📚</div><div class="menu-content"><div class="menu-title">${gameState.enrolled.name}</div><div class="menu-sub">${gameState.enrolled.yearsLeft} years left</div></div></div>`;
+      else h += `<div class="menu-item" onclick="gameUI.subMenu('edu')"><div class="menu-icon">🎓</div><div class="menu-title">Enroll in School</div></div>`;
+    } else if(menu === 'assets') {
+      h += `<div class="menu-section-title">Finances</div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('bank')"><div class="menu-icon">🏦</div><div class="menu-content"><div class="menu-title">Bank</div><div class="menu-sub">Cash & Savings</div></div></div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('subs')"><div class="menu-icon">💳</div><div class="menu-content"><div class="menu-title">Subscriptions</div><div class="menu-sub">${gameState.subs.length} active</div></div></div>`;
+      h += `<div class="menu-section-title">Shopping</div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('houses')"><div class="menu-icon">🏡</div><div class="menu-title">Real Estate</div></div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('cars')"><div class="menu-icon">🏎️</div><div class="menu-title">Dealership</div></div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('phones')"><div class="menu-icon">📱</div><div class="menu-title">Phone Store</div></div>`;
+      h += `<div class="menu-item" onclick="gameUI.subMenu('consoles')"><div class="menu-icon">🎮</div><div class="menu-title">Gaming Store</div></div>`;
+     
+      const hasAssets = gameState.assets.houses.length || gameState.assets.cars.length || gameState.assets.tech.length;
+      if(hasAssets) {
+        h += `<div class="menu-section-title">Personal Assets</div>`;
+        gameState.assets.houses.forEach(x => h += `<div class="menu-item" onclick="gameUI.assetOpt('houses', ${x.id})"><div class="menu-icon">🏠</div><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">${x.mortgage?'Financed':'Owned'}</div></div></div>`);
+        gameState.assets.cars.forEach(x => h += `<div class="menu-item" onclick="gameUI.assetOpt('cars', ${x.id})"><div class="menu-icon">🚗</div><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">${x.finance?'Financed':'Owned'}</div></div></div>`);
+        gameState.assets.tech.forEach(x => h += `<div class="menu-item" onclick="gameUI.assetOpt('tech', ${x.id})"><div class="menu-icon">📱</div><div class="menu-content"><div class="menu-title">${x.name}</div></div></div>`);
+      }
+    } else if(menu === 'social') {
+      h += `<div class="menu-item" onclick="gameLogic.findLove()"><div class="menu-icon">❤️</div><div class="menu-title">Find Partner</div></div>`;
+      h += `<div class="menu-section-title">Relationships</div>`;
+      gameState.relationships.forEach(r => h += `<div class="menu-item" onclick="gameUI.relOptions(${r.id})"><div class="menu-icon">👤</div><div class="menu-content"><div class="menu-title">${r.name}</div><div class="menu-sub">${r.type}</div></div><div class="menu-tag">${r.stat}%</div></div>`);
+      if(gameState.exes.length) {
+        h += `<div class="menu-section-title">Ex-Partners</div>`;
+        gameState.exes.forEach(e => h += `<div class="menu-item"><div class="menu-icon">💔</div><div class="menu-content"><div class="menu-title">${e.name}</div><div class="menu-sub">Ended at Age ${e.endedAt}</div></div></div>`);
+      }
+    } else if(menu === 'activities') {
+      h += `<div class="menu-item" onclick="gameLogic.performAct('gym')"><div class="menu-icon">🏋️</div><div class="menu-title">Gym Workout</div></div>`;
+      h += `<div class="menu-item" onclick="gameLogic.performAct('doctor')"><div class="menu-icon">🩺</div><div class="menu-title">Health Checkup ($250)</div></div>`;
+      h += `<div class="menu-section-title">Life Settings</div>`;
+      h += `<div class="menu-item" onclick="gameLogic.save();alert('Game state saved to local storage.')"><div class="menu-icon">💾</div><div class="menu-title">Save Progress</div></div>`;
+      h += `<div class="menu-item" onclick="if(confirm('Are you sure you want to end this life?')){localStorage.clear();location.reload();}"><div class="menu-icon">🔄</div><div class="menu-title">Reset Life</div></div>`;
+    }
+    h += `</div>`;
+    this.showModal(menu.toUpperCase(), h);
+  },
+
+  subMenu: function(type) {
+    let h = `<div class="menu-list">`;
+    if(type === 'bank') {
+      h += `<div class="modal-pad" style="text-align: center"><h2>Bank of Chow</h2><p style="font-size: 24px">$${gameState.bank.toLocaleString()}</p></div>`;
+      h += `<div class="menu-item" onclick="gameLogic.bankAction('deposit')"><div class="menu-title">Deposit Cash</div></div>`;
+      h += `<div class="menu-item" onclick="gameLogic.bankAction('withdraw')"><div class="menu-title">Withdraw Savings</div></div>`;
+    } else if(type === 'subs') {
+      DATA.subscriptions.forEach(s => {
+        let active = gameState.subs.includes(s.id);
+        h += `<div class="menu-item" onclick="gameLogic.toggleSub('${s.id}')"><div class="menu-content"><div class="menu-title">${s.name}</div><div class="menu-sub">$${s.cost}/mo</div></div><div class="menu-tag ${active?'success':''}"> ${active?'ACTIVE':'OFF'} </div></div>`;
+      });
+    } else if(type === 'jobs') {
+      DATA.jobs.forEach((j,i) => h += `<div class="menu-item" onclick="gameLogic.getJob(${i})"><div class="menu-content"><div class="menu-title">${j.title}</div><div class="menu-sub">$${j.salary.toLocaleString()}/yr</div></div></div>`);
+    } else if(type === 'houses') {
+      DATA.houses.forEach((x,i) => h += `<div class="menu-item" onclick="${x.type==='rent'?'gameLogic.handleAsset(\'houses\','+i+',\'rent\')':'gameUI.buyOpt(\'houses\','+i+')'}"><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">${x.type==='rent'?'$'+x.rent+'/mo':'$'+x.price.toLocaleString()}</div></div></div>`);
+    } else if(type === 'cars') {
+      DATA.cars.forEach((x,i) => h += `<div class="menu-item" onclick="gameUI.buyOpt('cars', ${i})"><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">$${x.price.toLocaleString()}</div></div></div>`);
+    } else if(type === 'phones') {
+      DATA.phones.forEach((x,i) => h += `<div class="menu-item" onclick="gameLogic.handleAsset('phones', ${i}, 'cash')"><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">$${x.price}</div></div></div>`);
+    } else if(type === 'consoles') {
+      DATA.consoles.forEach((x,i) => h += `<div class="menu-item" onclick="gameLogic.handleAsset('consoles', ${i}, 'cash')"><div class="menu-content"><div class="menu-title">${x.name}</div><div class="menu-sub">$${x.price}</div></div></div>`);
+    } else if(type === 'edu') {
+      const hs = { name: "High School", type: 'hs', years: 4 };
+      const uni = { name: "University", type: 'uni', years: 4 };
+      if(!gameState.education.hs && !gameState.enrolled) h += `<div class="menu-item" onclick="gameUI.enroll('hs')"><div class="menu-title">Public High School</div><div class="menu-sub">4 Years</div></div>`;
+      if(gameState.education.hs && !gameState.education.uni && !gameState.enrolled) h += `<div class="menu-item" onclick="gameUI.enroll('uni')"><div class="menu-title">University</div><div class="menu-sub">4 Years (Requires Major)</div></div>`;
+    }
+    h += `</div>`;
+    document.getElementById('modal-body').innerHTML = h;
+  },
+
+  showPhoneMenu: function() {
+    let h = `<div class="action-grid">
+      <div class="action-btn" onclick="gameUI.subMenu('bank')"><i>🏦</i>Bank</div>
+      <div class="action-btn" onclick="gameUI.subMenu('subs')"><i>💳</i>Subs</div>
+      <div class="action-btn" onclick="gameUI.showMenu('work')"><i>👔</i>Jobs</div>
+      <div class="action-btn" onclick="gameUI.subMenu('phones')"><i>📱</i>Apple</div>
+      <div class="action-btn" onclick="gameUI.showMenu('social')"><i>👤</i>Social</div>
+      <div class="action-btn" onclick="gameUI.showMenu('assets')"><i>🏠</i>Assets</div>
+      <div class="action-btn" onclick="gameUI.showMenu('activities')"><i>⚡</i>Life</div>
+      <div class="action-btn" onclick="gameUI.subMenu('edu')"><i>🎓</i>Uni</div>
+      <div class="action-btn" onclick="gameLogic.performAct('gym')"><i>🏋️</i>Gym</div>
+    </div>`;
+    this.showModal("PHONE APPLICATIONS", h);
+  },
+
+  relOptions: function(id) {
+    const r = gameState.relationships.find(x => x.id=== id);
+    let h = `<div class="action-grid">
+      <div class="action-btn" onclick="gameLogic.interact(${id}, 'talk')"><i>💬</i>Talk</div>
+      <div class="action-btn" onclick="gameLogic.interact(${id}, 'gift')"><i>🎁</i>Gift</div>
+      ${r.type === 'Partner' ? `<div class="action-btn danger" onclick="gameLogic.interact(${id}, 'breakup')"><i>💔</i>BreakUp</div>` : ''}
+    </div>`;
+    this.showModal(r.name, h);
+  },
+
+  assetOpt: function(cat, id) {
+    const list = gameState.assets[cat];
+    const item = list.find(x => x.id === id);
+    let debt = (item.mortgage || item.finance || 0) * (item.monthsLeft || 0);
+    let h = `<div class="modal-pad" style="text-align: center"><h3>${item.name}</h3>`;
+    if(debt > 0) { h += `<p style="color: var(--danger)">Debt Owed: $${debt.toLocaleString()}</p><button class="btn primary" onclick="gameLogic.payOffDebt('${cat}', ${id})">Settle Full Debt</button><div style="height: 15px"></div>`; }
+    h += `<button class="btn danger" onclick="gameLogic.sellAsset('${cat}', ${id})">${item.type==='rent'?'End Lease':'Liquidate Asset'}</button></div>`;
+    this.showModal("MANAGE ASSET", h);
+  },
+
+  buyOpt: function(cat, idx) {
+    const item = DATA[cat][idx];
+    let h = `<div class="modal-pad" style="text-align: center"><h3>${item.name}</h3><p style="font-size: 22px">$${item.price.toLocaleString()}</p><button class="btn success" onclick="gameLogic.handleAsset('${cat}', ${idx}, 'cash')">Pay Cash</button><div style="height: 15px"></div><button class="btn primary" onclick="gameLogic.handleAsset('${cat}', ${idx}, 'finance')">Finance (15% Down)</button></div>`;
+    this.showModal("ACQUISITION", h);
+  },
+
+  enroll: function(type) {
+    if(type === 'hs') {
+      gameState.enrolled = { name: "High School", type: 'hs', yearsLeft: 4 };
+      gameLogic.log("Started High School.", "life");
+    } else {
+      let mId = prompt("Enter Major (cs, bus, nurs, law, arts):").toLowerCase();
+      let major = DATA.majors.find(m => m.id === mId);
+      if(!major) return alert("Invalid Major.");
+      gameState.enrolled = { name: `University (${major.name})`, type: 'uni', yearsLeft: 4, major: major.id};
+      gameLogic.log(`Enrolled in University for ${major.name}.`, "life");
+    }
+    gameUI.closeModal();
+    gameUI.refreshAll();
+  },
+
+  showModal: function(t, b) { document.getElementById('modal-title').innerText = t; document.getElementById('modal-body').innerHTML = b; document.getElementById('modal-overlay').classList.add('open'); },
+  closeModal: function() { document.getElementById('modal-overlay').classList.remove('open'); }
+};
+
+gameLogic.init();
+</script>
+</body>
+</html>
